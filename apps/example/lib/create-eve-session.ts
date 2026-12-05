@@ -83,7 +83,7 @@ export function createEveSessionOnce(
   );
 }
 
-/** rc.7 supports idempotencyKey on HTTP, but not in its client send options. */
+/** Eve accepts idempotencyKey over HTTP, but not in its client send options. */
 export function sendEveInput(
   args: BridgeTarget & {
     sessionId: string;

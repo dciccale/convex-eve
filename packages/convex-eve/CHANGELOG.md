@@ -1,5 +1,21 @@
 # convex-eve
 
+## 0.1.0-alpha.4
+
+### Breaking changes
+
+- Require Eve `^1.9.0` instead of exactly 1.0.0-rc.7. Eve 1.9.0 requires `ai` 7.0.172 or newer.
+
+### Changes
+
+- Keep interaction kinds that a later Eve 1.x adds, and drop unknown display and option-style hints instead of rejecting the message.
+- Store `parentCallId` on nested tool parts and `initialOptionId` on interaction requests.
+- Verify the live HTTP protocol against Eve 1.9.0. Stream version 27, line cursors, and stored projections are unchanged.
+
+### Known issues
+
+- Eve 1.9.0 drops a keyed send or answer when the same `idempotencyKey` repeats before Eve consumes the first request. The delivery settles as `ignored`. Avoid double-submitting answers. See the migration guide.
+
 ## 0.1.0-alpha.3
 
 ### Breaking changes

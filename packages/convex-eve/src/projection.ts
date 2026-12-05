@@ -7,7 +7,7 @@ import {
   session,
   turns,
 } from "eve/events";
-import type { EveMessage, EveMessagePart } from "eve/react";
+import type { EveInteractionPart, EveMessage, EveMessagePart } from "eve/react";
 import { z } from "zod";
 
 const id = z.string().min(1).max(500);
@@ -19,6 +19,14 @@ const optionalUrl = z
     /^https?:\/\//.test(value) ? value.slice(0, 4096) : undefined,
   )
   .optional();
+// eve marks these as open sets that a newer 1.x can extend. Keep an unknown
+// kind, which readers render from the common fields, and drop an unknown hint.
+type InteractionRequest = EveInteractionPart["request"];
+const interactionKind = z
+  .union([z.enum(["approval", "question", "sign-in", "budget"]), id])
+  .transform((value) => value as InteractionRequest["kind"]);
+const hint = <const T extends readonly [string, ...string[]]>(values: T) =>
+  z.enum(values).optional().catch(undefined);
 const answer = z.object({
   interactionId: id,
   optionId: id.optional(),
@@ -33,7 +41,7 @@ const interaction = z.object({
   stepIndex: z.number().int().nonnegative(),
   taskId: id.optional(),
   request: z.object({
-    kind: z.enum(["approval", "question", "sign-in", "budget"]),
+    kind: interactionKind,
     prompt: text,
     title: label.optional(),
     options: z
@@ -42,13 +50,14 @@ const interaction = z.object({
           id,
           label,
           description: label.optional(),
-          style: z.enum(["primary", "danger", "default"]).optional(),
+          style: hint(["primary", "danger", "default"]),
         }),
       )
       .max(20)
       .optional(),
     allowFreeform: z.boolean().optional(),
-    display: z.enum(["confirmation", "select", "text"]).optional(),
+    display: hint(["confirmation", "select", "text"]),
+    initialOptionId: id.optional(),
     signIn: z.object({ name: label, displayName: label.optional() }).optional(),
   }),
   call: z.object({ callId: id, name: label }).optional(),
@@ -75,6 +84,7 @@ const toolBase = z.object({
   name: label,
   label,
   hidden: z.literal(true).optional(),
+  parentCallId: id.optional(),
   interaction: interaction.optional(),
 });
 const part = z.union([

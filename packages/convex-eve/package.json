@@ -1,6 +1,6 @@
 {
   "name": "convex-eve",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "description": "Convex-native persistence and reactive chat projections for eve agents",
   "license": "Apache-2.0",
   "repository": {
@@ -89,16 +89,16 @@
     "@biomejs/biome": "2.5.7",
     "convex": "1.43.0",
     "convex-test": "0.0.49",
-    "eve": "1.0.0-rc.7",
+    "eve": "1.9.0",
     "react": "19.2.8",
     "typescript": "7.0.2",
-    "vite": "8.2.0",
+    "vite": "8.3.8",
     "vitest": "4.1.10",
-    "ai": "7.0.137"
+    "ai": "7.0.189"
   },
   "peerDependencies": {
     "convex": ">=1.43.0",
-    "eve": "1.0.0-rc.7",
+    "eve": "^1.9.0",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {

@@ -23,7 +23,7 @@ const address = listener.address();
 if (!address || typeof address === "string") throw new Error("No test port");
 const port = address.port;
 await new Promise<void>((resolve) => listener.close(() => resolve()));
-const host = `http://localhost:${port}`;
+const host = `http://127.0.0.1:${port}`;
 const log: string[] = [];
 let child: ReturnType<typeof spawn> | undefined;
 
@@ -42,7 +42,7 @@ try {
     join(directory, "package.json"),
     JSON.stringify({
       type: "module",
-      dependencies: { eve: "1.0.0-rc.7", zod: "4.4.3", ai: "7.0.137" },
+      dependencies: { eve: "1.9.0", zod: "4.4.3", ai: "7.0.189" },
     }),
   );
   await writeFile(
@@ -88,9 +88,9 @@ export default eveChannel({ auth: [(request) => request.headers.get("authorizati
   while (true) {
     if (child.exitCode !== null)
       throw new Error(`Eve exited: ${child.exitCode}`);
-    const response = await fetch(`${host}/eve/v1/health`).catch(
-      () => undefined,
-    );
+    const response = await fetch(`${host}/eve/v1/health`, {
+      signal: AbortSignal.timeout(2_000),
+    }).catch(() => undefined);
     if (response?.ok) break;
     if (Date.now() > deadline) throw new Error("Eve startup timed out");
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -147,10 +147,24 @@ export default eveChannel({ auth: [(request) => request.headers.get("authorizati
     input: { message: "follow-up", turnPolicy: "queue" as const },
   };
   const sent = await sendEveInput(input);
-  assert.deepEqual(await sendEveInput(input), sent);
   const second = await capture(sent.sessionId, sent.deliveryId);
   assert.equal(
     second.messages.filter((message) => message.role === "user").length,
+    2,
+  );
+  // Eve 1.9.0 can settle an unconsumed keyed delivery as `ignored` when the
+  // same key repeats before consumption, dropping the input. Repeat the key
+  // only after settlement until Eve fixes that race.
+  assert.deepEqual(await sendEveInput(input), sent);
+  const repeated = await capture(sent.sessionId, sent.deliveryId);
+  assert.deepEqual(
+    repeated.deliveries.find(
+      (receipt) => receipt.deliveryId === sent.deliveryId,
+    )?.outcome,
+    "handled",
+  );
+  assert.equal(
+    repeated.messages.filter((message) => message.role === "user").length,
     2,
   );
   const approval = await sendEveInput({
@@ -188,7 +202,7 @@ export default eveChannel({ auth: [(request) => request.headers.get("authorizati
   const final = await session.snapshot();
   assert(final.events.some((event) => event.type === "session.ended"));
   console.log(
-    `Verified Eve 1.0.0-rc.7 over HTTP: create-once, keyed sends, grouped projections, approval, answer, clear, and end (${final.events.length} events).`,
+    `Verified Eve 1.9.0 over HTTP: create-once, keyed sends, grouped projections, approval, answer, clear, and end (${final.events.length} events).`,
   );
 } catch (error) {
   console.error(log.join("").slice(-12_000));

@@ -288,6 +288,65 @@ describe("v27 canonical projection", () => {
     expect(safe.parts).toHaveLength(2);
     expect(JSON.stringify(safe)).not.toMatch(/private-|secret-/);
   });
+  it("keeps eve 1.x interaction kinds and hints it does not know yet", () => {
+    const safe = sanitizeEveMessage({
+      id: "assistant",
+      role: "assistant",
+      parts: [
+        {
+          type: "interaction",
+          interactionId: "future",
+          turnId: "turn",
+          stepIndex: 0,
+          status: "open",
+          request: {
+            kind: "future-kind",
+            prompt: "Pick one",
+            display: "carousel",
+            initialOptionId: "b",
+            options: [
+              { id: "a", label: "A", style: "glow" },
+              { id: "b", label: "B", style: "primary" },
+            ],
+          },
+        },
+      ],
+    });
+    expect(safe.parts[0]).toMatchObject({
+      type: "interaction",
+      request: {
+        kind: "future-kind",
+        initialOptionId: "b",
+        options: [{ id: "a" }, { id: "b", style: "primary" }],
+      },
+    });
+    const request = (safe.parts[0] as { request: Record<string, unknown> })
+      .request;
+    expect(request.display).toBeUndefined();
+    expect((request.options as { style?: string }[])[0]?.style).toBeUndefined();
+  });
+  it("keeps the parent call of a nested tool call", () => {
+    const safe = sanitizeEveMessage({
+      id: "assistant",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool",
+          state: "running",
+          callId: "child",
+          parentCallId: "parent",
+          stepIndex: 0,
+          kind: "tool",
+          name: "test",
+          label: "Test",
+        },
+      ],
+    });
+    expect(safe.parts[0]).toMatchObject({
+      callId: "child",
+      parentCallId: "parent",
+    });
+  });
   it("rejects a suffix used as a full-history rebuild", async () => {
     await expect(collect(completed.slice(1))).rejects.toThrow(
       "eve_projection_requires_full_history",

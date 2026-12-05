@@ -40,16 +40,18 @@ the underlying port automatically. The marketing and documentation app uses
 
 ## Eve v1 protocol
 
-The host and agent both use Eve 1.0.0-rc.7. The bridge stores the native delivery
+The host and agent both use Eve 1.9.0. The bridge stores the native delivery
 ID before reading its stream. It accepts that message only when the matching
 receipt settles. It rebuilds Eve's view from line zero and stores sanitized
 snapshots at complete v27 lines. The saved cursor counts lines, not events.
 
-The rc.7 HTTP API supports `idempotencyKey`, but its client send options do not.
+Eve's HTTP API supports `idempotencyKey`, but its client send options do not.
 The host uses the documented HTTP field for keyed messages and answers.
 A session retains only its last 1,024 keys. Ambiguous sends stay blocked;
 the bridge does not assume that a key permits unlimited automatic retries.
 Answer retries still require durable worker recovery before production use.
+In Eve 1.9.0, repeating a key before Eve consumes the first request drops that
+input. See the [known issue](../../docs/migrate-eve-v1.md#known-issue-repeated-keys-before-consumption).
 
 Conversations made with Eve 0.48 remain readable. Their composer is disabled.
 Start a new conversation to use v1. Retire old sessions through their original

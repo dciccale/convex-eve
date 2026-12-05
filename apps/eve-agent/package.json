@@ -13,13 +13,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "eve": "1.0.0-rc.7",
+    "eve": "1.9.0",
     "zod": "4.4.3",
-    "ai": "7.0.137"
+    "ai": "7.0.189"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.7",
     "@types/node": "26.2.0",
+    "just-bash": "3.6.1",
     "microsandbox": "0.6.8",
     "typescript": "7.0.2",
     "vitest": "4.1.10"

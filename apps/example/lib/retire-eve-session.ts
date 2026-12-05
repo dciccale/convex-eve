@@ -15,9 +15,9 @@ export async function retireEveSession(session: RetirableSession) {
       const delivery = await control();
       let outcome: string | undefined;
       let settled = false;
-      // rc.7's end Delivery.result() uses a bounded read. That read can reach
-      // its tail before end settles. Follow the session until this receipt's
-      // complete settlement line instead.
+      // In rc.7, end Delivery.result() could finish its bounded read before
+      // end settled. Follow the session until this receipt's complete
+      // settlement line instead of relying on result().
       for await (const event of session.stream({
         startIndex: 0,
         follow: true,

@@ -14,10 +14,10 @@ sanitized message projections, and React pagination helpers.
 ## Installation
 
 ```bash
-bun add convex-eve@next convex eve@1.0.0-rc.7 ai@7.0.137
+bun add convex-eve@next convex eve@1.9.0 ai@7.0.189
 ```
 
-`convex` 1.43 or newer and Eve 1.0.0-rc.7 are peer dependencies. Use Node.js
+`convex` 1.43 or newer and Eve `^1.9.0` are peer dependencies. Use Node.js
 24 or newer. Install React 19 when using the optional `convex-eve/react` entry point.
 
 ## Mount the component

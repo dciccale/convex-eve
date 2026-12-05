@@ -44,7 +44,7 @@ Requirements:
 
 - Bun 1.3.9 or newer
 - Node.js 24 or newer for the Eve server
-- Eve 1.0.0-rc.7 on the host and agent
+- Eve 1.9.0 or a later 1.x release on the host and agent
 - Access to a Convex project
 - An AI Gateway key or another model configuration supported by Eve when
   running real agent turns

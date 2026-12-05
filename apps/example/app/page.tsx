@@ -458,6 +458,20 @@ function Message({
   onRespond: (interactionId: string, optionId: string) => Promise<unknown>;
 }) {
   const user = message.role === "user";
+  // Eve 1.9.0 drops an answer whose key repeats before Eve consumes it, so
+  // each interaction is answered at most once unless the request fails.
+  const [submitted, setSubmitted] = useState<ReadonlySet<string>>(new Set());
+  const respond = (interactionId: string, optionId: string) => {
+    if (submitted.has(interactionId)) return;
+    setSubmitted((current) => new Set(current).add(interactionId));
+    onRespond(interactionId, optionId).catch(() =>
+      setSubmitted((current) => {
+        const next = new Set(current);
+        next.delete(interactionId);
+        return next;
+      }),
+    );
+  };
   return (
     <div className="flex gap-3">
       <Avatar className="size-8">
@@ -513,10 +527,14 @@ function Message({
                           variant={
                             option.style === "primary" ? "default" : "outline"
                           }
-                          disabled={disabled || interaction?.status !== "open"}
+                          disabled={
+                            disabled ||
+                            interaction?.status !== "open" ||
+                            submitted.has(interaction.interactionId)
+                          }
                           onClick={() =>
                             interaction &&
-                            void onRespond(interaction.interactionId, option.id)
+                            respond(interaction.interactionId, option.id)
                           }
                         >
                           {option.label}
@@ -545,10 +563,12 @@ function Message({
                     <Button
                       key={option.id}
                       size="sm"
-                      disabled={disabled || part.status !== "open"}
-                      onClick={() =>
-                        void onRespond(part.interactionId, option.id)
+                      disabled={
+                        disabled ||
+                        part.status !== "open" ||
+                        submitted.has(part.interactionId)
                       }
+                      onClick={() => respond(part.interactionId, option.id)}
                     >
                       {option.label}
                     </Button>
