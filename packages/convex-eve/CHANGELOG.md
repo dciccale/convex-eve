@@ -1,5 +1,16 @@
 # convex-eve
 
+## 0.1.0-alpha.5
+
+### Security
+
+- `messages.list` could return messages from other threads when the host forwarded a crafted client cursor. Require `convex-helpers` 0.1.132 or later, which fixes [GHSA-g5c8-w9fp-h5vm](https://github.com/advisories/GHSA-g5c8-w9fp-h5vm). Upgrade if your app accepts pagination cursors from clients.
+
+### Changes
+
+- Accept compatible `convex-helpers` updates instead of pinning one version.
+- Require Convex 1.46.0 or later.
+
 ## 0.1.0-alpha.4
 
 ### Breaking changes
